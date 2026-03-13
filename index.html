@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>咖啡店管理系统</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">☕</span>
+                <h1>咖啡店管理</h1>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <span class="icon">📊</span>
+                    <span>数据概览</span>
+                </a>
+                <a href="#" class="nav-item" data-page="materials">
+                    <span class="icon">📦</span>
+                    <span>物料管理</span>
+                </a>
+                <a href="#" class="nav-item" data-page="revenue">
+                    <span class="icon">💰</span>
+                    <span>营收管理</span>
+                </a>
+                <a href="#" class="nav-item" data-page="staff">
+                    <span class="icon">👥</span>
+                    <span>人员管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <p>© 2024 咖啡店管理系统</p>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-bar">
+                <div class="page-title">
+                    <h2 id="currentPageTitle">数据概览</h2>
+                </div>
+                <div class="top-bar-right">
+                    <div class="date-display">
+                        <span id="currentDate"></span>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-avatar">👤</span>
+                        <span>管理员</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 页面内容容器 -->
+            <div class="content-wrapper">
+                <!-- 数据概览页面 -->
+                <div id="dashboard-page" class="page active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon revenue">💰</div>
+                            <div class="stat-info">
+                                <h3>今日营收</h3>
+                                <p class="stat-value" id="todayRevenue">¥0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon orders">📋</div>
+                            <div class="stat-info">
+                                <h3>今日订单</h3>
+                                <p class="stat-value" id="todayOrders">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon materials">📦</div>
+                            <div class="stat-info">
+                                <h3>库存预警</h3>
+                                <p class="stat-value" id="lowStock">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon staff">👥</div>
+                            <div class="stat-info">
+                                <h3>今日在岗</h3>
+                                <p class="stat-value" id="todayStaff">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-charts">
+                        <div class="chart-card">
+                            <h3>近7日营收趋势</h3>
+                            <div class="chart-container" id="revenueChart"></div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>热销产品TOP5</h3>
+                            <div class="chart-container" id="topProducts"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 物料管理页面 -->
+                <div id="materials-page" class="page">
+                    <div class="page-header">
+                        <h3>物料库存管理</h3>
+                        <button class="btn btn-primary" onclick="openMaterialModal()">+ 添加物料</button>
+                    </div>
+
+                    <div class="filter-bar">
+                        <input type="text" id="materialSearch" placeholder="搜索物料..." class="search-input">
+                        <select id="materialCategory" class="select-input">
+                            <option value="">全部类别</option>
+                            <option value="coffee">咖啡豆</option>
+                            <option value="milk">奶制品</option>
+                            <option value="syrup">糖浆</option>
+                            <option value="cup">杯具</option>
+                            <option value="other">其他</option>
+                        </select>
+                        <select id="stockStatus" class="select-input">
+                            <option value="">全部状态</option>
+                            <option value="normal">正常</option>
+                            <option value="low">库存不足</option>
+                            <option value="out">缺货</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table" id="materialsTable">
+                            <thead>
+                                <tr>
+                                    <th>物料名称</th>
+                                    <th>类别</th>
+                                    <th>库存数量</th>
+                                    <th>单位</th>
+                                    <th>单价</th>
+                                    <th>状态</th>
+                                    <th>最后更新</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="materialsBody">
+                                <!-- 动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 营收管理页面 -->
+                <div id="revenue-page" class="page">
+                    <div class="page-header">
+                        <h3>营收记录管理</h3>
+                        <button class="btn btn-primary" onclick="openRevenueModal()">+ 添加记录</button>
+                    </div>
+
+                    <div class="revenue-summary">
+                        <div class="summary-card">
+                            <h4>今日收入</h4>
+                            <p class="amount income" id="todayIncome">¥0.00</p>
+                        </div>
+                        <div class="summary-card">
+                            <h4>今日支出</h4>
+                            <p class="amount expense" id="todayExpense">¥0.00</p>
+                        </div>
+                        <div class="summary-card">
+                            <h4>今日净利润</h4>
+                            <p class="amount profit" id="todayProfit">¥0.00</p>
+                        </div>
+                    </div>
+
+                    <div class="filter-bar">
+                        <input type="date" id="revenueDate" class="date-input">
+                        <select id="revenueType" class="select-input">
+                            <option value="">全部类型</option>
+                            <option value="income">收入</option>
+                            <option value="expense">支出</option>
+                        </select>
+                        <select id="revenueCategory" class="select-input">
+                            <option value="">全部类别</option>
+                            <option value="sales">销售收入</option>
+                            <option value="purchase">采购支出</option>
+                            <option value="salary">工资支出</option>
+                            <option value="rent">房租水电</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table" id="revenueTable">
+                            <thead>
+                                <tr>
+                                    <th>日期时间</th>
+                                    <th>类型</th>
+                                    <th>类别</th>
+                                    <th>金额</th>
+                                    <th>描述</th>
+                                    <th>操作人</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="revenueBody">
+                                <!-- 动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 人员管理页面 -->
+                <div id="staff-page" class="page">
+                    <div class="page-header">
+                        <h3>员工信息管理</h3>
+                        <button class="btn btn-primary" onclick="openStaffModal()">+ 添加员工</button>
+                    </div>
+
+                    <div class="staff-tabs">
+                        <button class="tab-btn active" data-tab="info">员工信息</button>
+                        <button class="tab-btn" data-tab="schedule">排班管理</button>
+                        <button class="tab-btn" data-tab="attendance">考勤记录</button>
+                    </div>
+
+                    <!-- 员工信息 -->
+                    <div id="info-tab" class="tab-content active">
+                        <div class="filter-bar">
+                            <input type="text" id="staffSearch" placeholder="搜索员工..." class="search-input">
+                            <select id="staffPosition" class="select-input">
+                                <option value="">全部职位</option>
+                                <option value="manager">店长</option>
+                                <option value="barista">咖啡师</option>
+                                <option value="cashier">收银员</option>
+                                <option value="waiter">服务员</option>
+                            </select>
+                            <select id="staffStatus" class="select-input">
+                                <option value="">全部状态</option>
+                                <option value="active">在职</option>
+                                <option value="leave">休假</option>
+                                <option value="resigned">离职</option>
+                            </select>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table" id="staffTable">
+                                <thead>
+                                    <tr>
+                                        <th>员工姓名</th>
+                                        <th>职位</th>
+                                        <th>联系电话</th>
+                                        <th>入职日期</th>
+                                        <th>月薪</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staffBody">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 排班管理 -->
+                    <div id="schedule-tab" class="tab-content">
+                        <div class="schedule-header">
+                            <button class="btn btn-secondary" onclick="prevWeek()">上一周</button>
+                            <span id="weekDisplay">2024年第1周</span>
+                            <button class="btn btn-secondary" onclick="nextWeek()">下一周</button>
+                        </div>
+                        <div class="schedule-grid" id="scheduleGrid">
+                            <!-- 动态生成排班表 -->
+                        </div>
+                    </div>
+
+                    <!-- 考勤记录 -->
+                    <div id="attendance-tab" class="tab-content">
+                        <div class="filter-bar">
+                            <input type="date" id="attendanceDate" class="date-input">
+                            <select id="attendanceStaff" class="select-input">
+                                <option value="">全部员工</option>
+                            </select>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table" id="attendanceTable">
+                                <thead>
+                                    <tr>
+                                        <th>日期</th>
+                                        <th>员工姓名</th>
+                                        <th>上班打卡</th>
+                                        <th>下班打卡</th>
+                                        <th>工作时长</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendanceBody">
+                                    <!-- 动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 模态框 -->
+    <!-- 物料模态框 -->
+    <div id="materialModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="materialModalTitle">添加物料</h3>
+                <button class="close-btn" onclick="closeMaterialModal()">&times;</button>
+            </div>
+            <form id="materialForm">
+                <input type="hidden" id="materialId">
+                <div class="form-group">
+                    <label>物料名称</label>
+                    <input type="text" id="materialName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>类别</label>
+                        <select id="materialCat" required>
+                            <option value="">请选择</option>
+                            <option value="coffee">咖啡豆</option>
+                            <option value="milk">奶制品</option>
+                            <option value="syrup">糖浆</option>
+                            <option value="cup">杯具</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>单位</label>
+                        <input type="text" id="materialUnit" placeholder="如：kg、个、瓶" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>库存数量</label>
+                        <input type="number" id="materialStock" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>单价（元）</label>
+                        <input type="number" id="materialPrice" min="0" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>预警阈值</label>
+                    <input type="number" id="materialThreshold" min="0" placeholder="库存低于此值时预警">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeMaterialModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 营收模态框 -->
+    <div id="revenueModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="revenueModalTitle">添加营收记录</h3>
+                <button class="close-btn" onclick="closeRevenueModal()">&times;</button>
+            </div>
+            <form id="revenueForm">
+                <input type="hidden" id="revenueId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>类型</label>
+                        <select id="revType" required>
+                            <option value="income">收入</option>
+                            <option value="expense">支出</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>类别</label>
+                        <select id="revCategory" required>
+                            <option value="">请选择</option>
+                            <option value="sales">销售收入</option>
+                            <option value="purchase">采购支出</option>
+                            <option value="salary">工资支出</option>
+                            <option value="rent">房租水电</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>金额（元）</label>
+                        <input type="number" id="revAmount" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>日期时间</label>
+                        <input type="datetime-local" id="revDateTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="revDescription" rows="3" placeholder="请输入详细描述"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeRevenueModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 员工模态框 -->
+    <div id="staffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="staffModalTitle">添加员工</h3>
+                <button class="close-btn" onclick="closeStaffModal()">&times;</button>
+            </div>
+            <form id="staffForm">
+                <input type="hidden" id="staffId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>姓名</label>
+                        <input type="text" id="staffName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>联系电话</label>
+                        <input type="tel" id="staffPhone" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>职位</label>
+                        <select id="staffPos" required>
+                            <option value="">请选择</option>
+                            <option value="manager">店长</option>
+                            <option value="barista">咖啡师</option>
+                            <option value="cashier">收银员</option>
+                            <option value="waiter">服务员</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>月薪（元）</label>
+                        <input type="number" id="staffSalary" min="0" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>入职日期</label>
+                        <input type="date" id="staffJoinDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select id="staffStat" required>
+                            <option value="active">在职</option>
+                            <option value="leave">休假</option>
+                            <option value="resigned">离职</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeStaffModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
